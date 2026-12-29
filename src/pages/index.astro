@@ -1,10 +1,21 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { getCollection } from "astro:content";
-import { ArrowDown, ArrowUpRight, ArrowRight, FileText } from "@lucide/astro";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ArrowRight,
+  Play,
+  ChevronLeft,
+  ChevronRight,
+} from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import cover from "../assets/spike-24.png";
 import flyBanner from "../assets/banners/fly.webp";
 import { profile } from "../data/profile";
+import "../styles/home.css";
+
+export const prerender = true;
 
 const allProjects = (await getCollection("projects"))
   .filter((p) => p.data.featured)
@@ -16,177 +27,225 @@ const filters = [
   { value: "electronics", label: "Electronics" },
   { value: "robotics", label: "Robotics" },
 ];
+
+const preview = await getImage({
+  src: cover,
+  width: 1080,
+  format: "jpg",
+  quality: 86,
+});
 ---
 
 <BaseLayout
   title="Tejas Kabra | Electrical Engineering"
-  description="SpaceX Engineering Intern and Texas A&M electrical engineering student. Custom PCBs, embedded systems, and robotics. Seeking summer 2027 internships."
-  image={projects[0]?.data.heroImage?.src}
+  description="Texas A&M electrical engineering student and former SpaceX engineering intern. PCB design, embedded firmware, and robotics. Open to summer 2027 internships."
+  image={preview.src}
 >
   <section class="home-hero">
-    <img
-      class="hero-motto"
-      src={flyBanner.src}
-      width={flyBanner.width}
-      height={flyBanner.height}
-      alt="Haikyuu: Fly"
-      fetchpriority="high"
-    />
-    <div class="shell hero-content">
-      <p class="section-label">Electrical engineering / Texas A&amp;M</p>
-      <h1>Tejas Kabra</h1>
-      <p class="hero-description">
-        I design boards, write firmware,
-        <br class="desktop-break" /> and work out why the hardware isn’t
-        behaving.
-      </p>
-      <div class="hero-actions">
-        <a class="button button-primary" href="#projects">
-          Explore my work <ArrowDown size={17} />
-        </a>
-        <a class="button button-quiet" href="/resume/">
-          <FileText size={17} /> Resume
-        </a>
-      </div>
-      <div class="hero-caption">
-        <span class="status-dot"></span> Currently {profile.role} at{" "}
-        <strong>{profile.employer}</strong>
-      </div>
+    <div class="hero-art">
+      <Image
+        class="hero-motto"
+        src={cover}
+        widths={[480, 768, 1080, cover.width]}
+        sizes="(max-width: 700px) 100vw, 62vw"
+        alt="An airborne number 24 reaches over the net for a spike."
+        loading="eager"
+        fetchpriority="high"
+        quality={90}
+      />
     </div>
-    <div class="hero-edge" aria-hidden="true">
-      <span>01 / Keep moving forward</span>
-      <span>飛べ</span>
+    <div class="shell">
+      <div class="hero-content">
+        <p class="kicker">
+          <span class="slashes" aria-hidden="true"></span>Electrical Engineering{" "}
+          <span class="divider">/</span> Texas A&amp;M
+        </p>
+        <h1>
+          Tejas <span>Kabra</span>
+        </h1>
+        <p class="hero-description">
+          I design circuits and write firmware for race cars and robots. Former
+          engineering intern at <strong>SpaceX</strong>.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#projects">
+            View projects <ArrowDown size={19} />
+          </a>
+          <button class="replay" type="button" data-replay>
+            <span>
+              <Play size={14} fill="currentColor" />
+            </span>{" "}
+            Play point
+          </button>
+        </div>
+      </div>
     </div>
   </section>
-  <div class="availability-band">
+  <section id="projects" class="work-section">
     <div class="shell">
-      <span>
-        Currently at <strong>SpaceX</strong>
-      </span>
-      <a href="#contact">
-        Open to <strong>summer 2027 internships</strong>{" "}
-        <ArrowUpRight size={16} />
-      </a>
-      <span class="band-detail">Hardware. Firmware. The work between.</span>
-    </div>
-  </div>
-  <section id="projects" class="work-section shell">
-    <div class="section-heading">
-      <div>
-        <p class="section-label">01 / Selected work</p>
-        <h2>The projects.</h2>
-      </div>
-      <p>Custom PCBs, embedded systems, and robotics.</p>
-    </div>
-    <div class="project-toolbar">
-      <div class="project-filters" role="group" aria-label="Filter projects">
-        {filters.map((filter) => (
-          <button
-            type="button"
-            data-project-filter={filter.value}
-            aria-pressed={filter.value === "all"}
-          >
-            {filter.label}
-            <span>
-              {String(
-                projects.filter(
-                  (p) =>
-                    filter.value === "all" || p.data.category === filter.value,
-                ).length,
-              ).padStart(2, "0")}
-            </span>
-          </button>
-        ))}
-      </div>
-      <span
-        class="project-count"
-        aria-live="polite"
-        aria-atomic="true"
-        data-project-count
-      >
-        {projects.length} projects
-      </span>
-    </div>
-    <div class="work-grid" data-project-grid>
-      {projects.map(({ id, data }, index) => (
-        <article
-          class="work-card"
-          data-project-card
-          data-project-category={data.category}
-          style={`--card-accent:${data.accent};--card-surface:${data.themeSurface}`}
+      <div class="project-toolbar">
+        <h2>
+          Selected projects<span class="slashes" aria-hidden="true"></span>
+        </h2>
+        <div class="project-filters" role="group" aria-label="Filter projects">
+          {filters.map((filter) => (
+            <button
+              type="button"
+              data-project-filter={filter.value}
+              aria-pressed={filter.value === "all"}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <span
+          class="sr-only"
+          aria-live="polite"
+          aria-atomic="true"
+          data-project-count
         >
-          <a href={`/projects/${id}/`} class="work-card-link">
-            <div class="work-image">
-              {data.heroImage && (
-                <Image
-                  src={data.heroImage}
-                  alt={data.heroImageAlt || data.title}
-                  widths={[480, 800, 1200]}
-                  sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1400px) 46vw, 600px"
-                  loading={index < 2 ? "eager" : "lazy"}
-                />
-              )}
-              <span class="work-index">0{index + 1}</span>
-              <span class="work-arrow">
-                <ArrowUpRight size={23} />
-              </span>
-            </div>
-            <div class="work-card-heading">
-              <p class="section-label">
-                {data.disciplines.slice(0, 2).join(" / ")}
-              </p>
-              <span class="work-status">
-                {data.status === "in-progress" ? "Ongoing" : "Case study"}
-              </span>
-            </div>
-            <h3>{data.shortTitle}</h3>
-            <p class="work-summary">{data.summary}</p>
-            <dl class="work-metrics">
-              {data.metrics.map((metric) => (
-                <div>
-                  <dt>{metric.label}</dt>
-                  <dd>{metric.value}</dd>
+          {projects.length} projects
+        </span>
+      </div>
+      <div class="work-grid" data-project-grid>
+        {projects.map(({ id, data }, index) => {
+          const slides = data.heroImage
+            ? [
+                { image: data.heroImage, alt: data.heroImageAlt || data.title },
+                ...data.previews,
+              ]
+            : [];
+          return (
+            <article
+              class="work-card"
+              data-project-card
+              data-project-category={data.category}
+              style={`--card-accent:${data.accent};--card-surface:${data.themeSurface}`}
+            >
+              <div
+                class="work-image"
+                role="group"
+                aria-label={`${data.shortTitle} images`}
+              >
+                <a
+                  class="work-photo"
+                  href={`/projects/${id}/`}
+                  data-point={data.accent}
+                  data-title={data.shortTitle}
+                  aria-label={`Open ${data.shortTitle}`}
+                >
+                  {slides.map(({ image, alt }, slide) => (
+                    <Image
+                      src={image}
+                      alt={alt}
+                      widths={[400, 720, 1000]}
+                      sizes="(max-width: 700px) 90vw, 40vw"
+                      loading={index < 2 && slide === 0 ? "eager" : "lazy"}
+                      draggable="false"
+                      hidden={slide !== 0}
+                    />
+                  ))}
+                </a>
+                <div class="gallery-bar">
+                  <span class="work-index" aria-hidden="true">
+                    Project {String(data.order).padStart(2, "0")}
+                  </span>
+                  {slides.length > 1 && (
+                    <div class="photo-controls">
+                      <button
+                        type="button"
+                        data-step="-1"
+                        aria-label="Previous image"
+                        title="Previous image"
+                      >
+                        <ChevronLeft size={19} />
+                      </button>
+                      <span aria-live="polite" aria-atomic="true">
+                        1 / {slides.length}
+                      </span>
+                      <button
+                        type="button"
+                        data-step="1"
+                        aria-label="Next image"
+                        title="Next image"
+                      >
+                        <ChevronRight size={19} />
+                      </button>
+                    </div>
+                  )}
                 </div>
-              ))}
-            </dl>
-          </a>
-        </article>
+              </div>
+              <a
+                href={`/projects/${id}/`}
+                class="work-card-link"
+                data-point={data.accent}
+                data-title={data.shortTitle}
+              >
+                <div class="work-card-heading">
+                  <div>
+                    <p class="section-label">
+                      {data.disciplines.slice(0, 2).join(" / ")}
+                    </p>
+                    <h3>{data.shortTitle}</h3>
+                  </div>
+                  <span class="work-arrow">
+                    <ArrowUpRight size={26} />
+                  </span>
+                </div>
+                <p class="work-summary">{data.summary}</p>
+                <dl class="work-metrics">
+                  {data.metrics.map((metric) => (
+                    <div>
+                      <dt>{metric.label}</dt>
+                      <dd>{metric.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+      {inProgress.map(({ id, data }) => (
+        <a
+          href={`/projects/${id}/`}
+          data-point={data.accent}
+          data-title={data.shortTitle}
+          class="work-in-progress"
+          data-draft={data.category}
+        >
+          <div>
+            <p class="section-label">RoboMasters / In progress</p>
+            <h3>{data.shortTitle}</h3>
+          </div>
+          <p>{data.summary}</p>
+          <ArrowUpRight size={26} />
+        </a>
       ))}
     </div>
-    {inProgress.map(({ data }) => (
-      <div class="work-in-progress">
-        <div>
-          <p class="section-label">Also on the bench / RoboMasters</p>
-          <h3>{data.shortTitle}</h3>
-          <p>{data.summary}</p>
-        </div>
-        <span class="in-progress-label">Case study in progress</span>
-      </div>
-    ))}
   </section>
-  <section class="experience-section">
+  <section id="experience" class="experience-section">
     <div class="shell experience-grid">
       <div>
-        <p class="section-label">02 / Where I’m learning</p>
-        <h2>
-          Good hardware
-          <br />
-          takes a team.
-        </h2>
-        <a class="text-link" href="/about/">
-          A little more about me <ArrowUpRight size={17} />
+        <h2>Experience</h2>
+        <a class="text-link" href="/resume/">
+          View resume <ArrowUpRight size={18} />
         </a>
       </div>
       <div class="experience-list">
         <div class="experience-row">
-          <span class="experience-time">
-            <span class="status-dot"></span> Currently
-          </span>
+          <span class="experience-time">Internship</span>
           <div>
-            <h3>SpaceX</h3>
-            <p>Engineering Intern</p>
+            <h3>{profile.employer}</h3>
+            <p>{profile.role}</p>
           </div>
-          <ArrowUpRight size={21} aria-hidden="true" />
+        </div>
+        <div class="experience-row">
+          <span class="experience-time">Internship</span>
+          <div>
+            <h3>Southland Industries</h3>
+            <p>Electrical design for modular data center cooling systems</p>
+          </div>
         </div>
         <div class="experience-row">
           <span class="experience-time">Student team</span>
@@ -199,34 +258,86 @@ const filters = [
           <span class="experience-time">Student team</span>
           <div>
             <h3>Texas A&amp;M RoboMasters</h3>
-            <p>Custom STM32 hardware and robot integration</p>
-          </div>
-        </div>
-        <div class="experience-row">
-          <span class="experience-time">Previously</span>
-          <div>
-            <h3>Southland Industries</h3>
-            <p>
-              Electrical design for modular data center cooling infrastructure
-            </p>
+            <p>STM32 hardware and robot integration</p>
           </div>
         </div>
       </div>
     </div>
   </section>
-  <div class="personal-band shell">
-    <div>
-      <p class="section-label">A little off the court</p>
-      <p>
-        Space, robotics, <em>Project Hail Mary</em>, and a soft spot for
-        Haikyuu.
-      </p>
+  <div class="personal-band">
+    <div class="shell">
+      <img
+        src={flyBanner.src}
+        width={flyBanner.width}
+        height={flyBanner.height}
+        alt="Haikyuu: Fly"
+        loading="lazy"
+      />
+      <div>
+        <p class="section-label">Off the court</p>
+        <p>
+          Space, robotics, <em>Project Hail Mary</em>, and a soft spot for
+          Haikyuu.
+        </p>
+        <a class="text-link" href="/about/">
+          More about me <ArrowRight size={18} />
+        </a>
+      </div>
     </div>
-    <a class="text-link" href="/about/">
-      Meet Tejas <ArrowRight size={18} />
-    </a>
   </div>
   <script>
+    for (const gallery of document.querySelectorAll<HTMLElement>(
+      ".work-image",
+    )) {
+      const images = gallery.querySelectorAll("img");
+      const counter = gallery.querySelector(".photo-controls span");
+      let current = 0;
+      function show(step: number) {
+        current = (current + step + images.length) % images.length;
+        images.forEach((img, i) => {
+          img.hidden = i !== current;
+        });
+        if (counter) counter.textContent = `${current + 1} / ${images.length}`;
+      }
+      gallery
+        .querySelectorAll<HTMLButtonElement>("[data-step]")
+        .forEach((button) =>
+          button.addEventListener("click", () =>
+            show(Number(button.dataset.step)),
+          ),
+        );
+      const photo = gallery.querySelector<HTMLAnchorElement>(".work-photo")!;
+      let touchStart: Touch | undefined;
+      photo.addEventListener(
+        "touchstart",
+        (event) => {
+          touchStart =
+            event.touches.length === 1 ? event.touches[0] : undefined;
+        },
+        { passive: true },
+      );
+      photo.addEventListener(
+        "touchend",
+        (event) => {
+          if (!touchStart || event.touches.length) return;
+          const end = event.changedTouches[0];
+          const dx = end.clientX - touchStart.clientX;
+          const dy = end.clientY - touchStart.clientY;
+          touchStart = undefined;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            event.preventDefault();
+            show(dx < 0 ? 1 : -1);
+          }
+        },
+        { passive: false },
+      );
+      gallery.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          show(event.key === "ArrowRight" ? 1 : -1);
+        }
+      });
+    }
     const buttons = document.querySelectorAll<HTMLButtonElement>(
       "[data-project-filter]",
     );
@@ -244,6 +355,12 @@ const filters = [
             category !== "all" && card.dataset.projectCategory !== category;
           if (!card.hidden) visible++;
         });
+        document
+          .querySelectorAll<HTMLElement>("[data-draft]")
+          .forEach((draft) => {
+            draft.hidden =
+              category !== "all" && draft.dataset.draft !== category;
+          });
         if (count) count.textContent = `${visible} projects`;
       }),
     );

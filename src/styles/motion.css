@@ -3,7 +3,7 @@
 }
 
 .hero-motto {
-  translate: var(--art-x, 0px) var(--art-y, 0px);
+  translate: var(--art-x, 0px) 0px;
   transition: translate 400ms ease-out;
 }
 .reading-progress {
@@ -66,9 +66,7 @@
   .hero-actions {
     animation-delay: 175ms;
   }
-  .hero-caption {
-    animation-delay: 225ms;
-  }
+
   .project-banner-stage .motto-banner {
     animation: banner-enter 650ms ease-out both;
   }

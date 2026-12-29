@@ -24,19 +24,18 @@
   const artwork = document.querySelector<HTMLElement>(".hero-motto");
   let pointerFrame = 0;
   let pointerX = 0;
-  let pointerY = 0;
+
   if (hero && artwork) {
     hero.addEventListener(
       "pointermove",
       (event) => {
         if (motionPreference.matches || !finePointer.matches) return;
         const rect = hero.getBoundingClientRect();
-        pointerX = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
-        pointerY = ((event.clientY - rect.top) / rect.height - 0.5) * 8;
+        pointerX = ((event.clientX - rect.left) / rect.width) * 8;
+
         if (pointerFrame) return;
         pointerFrame = requestAnimationFrame(() => {
           artwork.style.setProperty("--art-x", `${pointerX}px`);
-          artwork.style.setProperty("--art-y", `${pointerY}px`);
           pointerFrame = 0;
         });
       },
@@ -46,7 +45,6 @@
       cancelAnimationFrame(pointerFrame);
       pointerFrame = 0;
       artwork.style.setProperty("--art-x", "0px");
-      artwork.style.setProperty("--art-y", "0px");
     });
   }
 
@@ -82,6 +80,5 @@
     activeAnimations.forEach((animation) => animation.cancel());
     cancelAnimationFrame(pointerFrame);
     artwork?.style.setProperty("--art-x", "0px");
-    artwork?.style.setProperty("--art-y", "0px");
   });
 </script>

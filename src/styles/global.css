@@ -8,8 +8,12 @@
   --color-signal: #ff7947;
   --color-copper: #9ed6ce;
   --color-trace: #a3b1a8;
-  --font-sans: "Aptos", "Segoe UI", sans-serif;
-  --font-mono: "Cascadia Mono", Consolas, monospace;
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+  --font-display: "Anton", Impact, sans-serif;
+  --orange: #ff590d;
+  --sheet: #faf9f6;
+  --black: #121213;
 }
 
 :root {
@@ -25,7 +29,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 1rem;
 }
 body {
   margin: 0;
@@ -69,7 +73,7 @@ input {
   background: #ff7947;
 }
 :focus-visible {
-  outline: 2px solid #9ed6ce;
+  outline: 3px solid #0781b4;
   outline-offset: 5px;
 }
 [hidden] {
@@ -84,8 +88,8 @@ a svg {
   flex-shrink: 0;
 }
 .shell {
-  width: calc(100% - 96px);
-  max-width: 1280px;
+  width: min(88%, calc(100% - 72px));
+  max-width: 1344px;
   margin-inline: auto;
 }
 .hairline {

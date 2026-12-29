@@ -1,0 +1,380 @@
+---
+import { Image } from "astro:assets";
+import { SkipForward, X } from "@lucide/astro";
+import point from "../assets/match-point.png";
+---
+
+<dialog class="point" data-court aria-label="Volleyball match point">
+  <div class="strip">
+    <div class="match-head">
+      <div class="scores">
+        <span data-home>24</span>
+        <span>23</span>
+      </div>
+      <strong data-call>Match point</strong>
+      <button type="button" data-finish autofocus>
+        <span>Skip</span>
+        <SkipForward size={18} class="fast" />
+        <X size={20} class="dismiss" />
+      </button>
+    </div>
+    <div class="panel">
+      <Image
+        src={point}
+        widths={[768, 1200, point.width]}
+        sizes="(max-width: 1000px) 100vw, 1100px"
+        loading="eager"
+        fetchpriority="low"
+        alt="Number 24 spikes past a jumping blocker."
+      />
+      <svg class="flight" viewBox="0 0 1774 887" aria-hidden="true">
+        <path
+          data-trail
+          stroke="#ff590d"
+          stroke-width="13"
+          fill="none"
+          stroke-linecap="round"
+        />
+        <g data-impact fill="#ff590d">
+          <path d="M-12 12 -154 -52 -68 -8 -202 -7 -29 26 -139 87 -8 43 20 157 27 48 168 84 54 20 199 -23 45 -11 105 -119 15 -39 -45 -145Z" />
+        </g>
+        <g
+          data-volley
+          stroke="#111117"
+          stroke-width="4"
+          stroke-linejoin="round"
+        >
+          <circle r="47" fill="#ffd32b" />
+          <g fill="#102260" stroke-width="2">
+            {[0, 120, 240].map((angle) => (
+              <path
+                transform={`rotate(${angle})`}
+                d="M0 0Q-27 -25 -2 -46 Q15 -47 24 -40 Q-7 -38 0 0Z"
+              />
+            ))}
+          </g>
+          <path
+            d="M-35 -31Q-35 -5 0 0 Q41 -4 41 22 M0 0 Q-12 26 -41 22"
+            stroke-width="2.5"
+            fill="none"
+          />
+        </g>
+      </svg>
+      <div class="winner">Point!</div>
+    </div>
+    <div class="match-foot">
+      <span data-destination></span>
+      <div class="clock"></div>
+    </div>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("[data-court]")!;
+  const picture = dialog.querySelector("img")!;
+  const ball = dialog.querySelector("[data-volley]")!;
+  const trail = dialog.querySelector("[data-trail]")!;
+  const burst = dialog.querySelector("[data-impact]")!;
+  const call = dialog.querySelector("[data-call]")!;
+  const score = dialog.querySelector("[data-home]")!;
+  const destination = dialog.querySelector("[data-destination]")!;
+  const skip = dialog.querySelector<HTMLButtonElement>("[data-finish]")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0,
+    fallback = 0;
+  let next: string | undefined;
+
+  // Coordinates are in the artwork's native 1774 x 887 court.
+  function position(t: number) {
+    if (t < 0.38) {
+      const f = t / 0.38;
+      return [88 + 606 * f, 55 + 308 * (1 - f) ** 4];
+    }
+    if (t < 0.45) return [694, 55];
+    if (t < 0.73) {
+      const f = (t - 0.45) / 0.28;
+      return [694 + 740 * f, 55 + 370 * f + 372 * f * f];
+    }
+    const f = (t - 0.73) / 0.27;
+    return [1434 + 250 * f, 797 - 410 * f + 290 * f * f];
+  }
+  function draw(t: number) {
+    const [x, y] = position(t);
+    const phase = t < 0.45 ? 0.38 : 0.73;
+    const impact = (t - phase) / 0.12;
+    const hit = t >= 0.73;
+    const scale = 1 - 0.19 * Math.max(0, 1 - Math.abs(impact) * 3);
+    ball.setAttribute(
+      "transform",
+      `translate(${x} ${y}) rotate(${t * 810}) scale(1 ${scale})`,
+    );
+    burst.setAttribute(
+      "transform",
+      `translate(${hit ? "1434 797" : "694 55"}) scale(${impact >= 0 && impact < 1 ? Math.sin(impact * Math.PI) * 0.84 : 0})`,
+    );
+    const start = Math.max(t - 0.075, t < 0.45 ? 0 : hit ? 0.73 : 0.45);
+    trail.setAttribute(
+      "d",
+      Array.from(
+        { length: 8 },
+        (_, i) =>
+          (i ? "L" : "M") + position(start + ((t - start) * i) / 7).join(" "),
+      ).join(" "),
+    );
+    dialog.classList.toggle("landed", hit);
+    if (score.textContent !== (hit ? "25" : "24")) {
+      score.textContent = hit ? "25" : "24";
+      call.textContent = hit ? "Match won" : "Match point";
+    }
+    dialog.style.setProperty("--played", String(t));
+  }
+  function finish(navigate = true) {
+    cancelAnimationFrame(frame);
+    clearTimeout(fallback);
+    const url = next;
+    next = undefined;
+    if (dialog.open) dialog.close();
+    if (navigate && url) location.assign(url);
+  }
+  function play(link?: HTMLAnchorElement) {
+    if (dialog.open) return;
+    next = link?.href;
+    const duration = link ? 1370 : 2350;
+    destination.textContent = link?.dataset.title || "Tejas Kabra / 24";
+    skip.querySelector("span")!.textContent = link ? "Skip" : "Close";
+    dialog.classList.toggle("standalone", !link);
+    dialog.style.setProperty("--team", link?.dataset.point || "#ff590d");
+    draw(0);
+    dialog.showModal();
+    // Let the browser get the static case study while the point plays.
+    if (next) {
+      const hint = document.createElement("link");
+      hint.rel = "prefetch";
+      hint.href = next;
+      document.head.append(hint);
+    }
+    const start = performance.now();
+    function tick(now: number) {
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      draw(t);
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else finish();
+    }
+    frame = requestAnimationFrame(tick);
+    fallback = window.setTimeout(finish, duration + 350);
+  }
+  document
+    .querySelectorAll<HTMLAnchorElement>("a[data-point]")
+    .forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.shiftKey ||
+          reduced.matches ||
+          !picture.complete ||
+          !picture.naturalWidth ||
+          !dialog.showModal
+        )
+          return;
+        try {
+          play(link);
+          e.preventDefault();
+        } catch {
+          finish(false);
+        }
+      });
+    });
+  document.querySelectorAll("[data-replay]").forEach((button) =>
+    button.addEventListener("click", async () => {
+      if (!picture.naturalWidth) {
+        try {
+          await picture.decode();
+        } catch {
+          return;
+        }
+      }
+      if (!reduced.matches) play();
+    }),
+  );
+  skip.addEventListener("click", () => finish());
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    finish();
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches && dialog.open) finish();
+  });
+  picture.addEventListener("error", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-replay]")
+      .forEach((button) => (button.hidden = true));
+  });
+  window.addEventListener("pagehide", () => finish(false));
+</script>
+<style>
+  .point {
+    margin: auto;
+    position: fixed;
+    inset: 0;
+    width: min(1140px, 94%, 155dvh);
+    max-width: none;
+    max-height: 96dvh;
+    background: #141414;
+    color: white;
+    border: 0;
+    padding: 0;
+    overflow: auto;
+  }
+  .point::backdrop {
+    background: rgba(10, 10, 12, 0.94);
+  }
+  .point[open] {
+    animation: open-point 180ms ease-out both;
+  }
+  @keyframes open-point {
+    from {
+      clip-path: polygon(0 42%, 100% 30%, 100% 30%, 0 42%);
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+  .match-head,
+  .scores,
+  .match-foot,
+  .match-head button {
+    display: flex;
+    align-items: center;
+  }
+  .match-head {
+    font: 32px/1 var(--font-display);
+    gap: 18px;
+    padding: 14px 20px;
+  }
+  .scores {
+    gap: 5px;
+    transform: skew(-7deg);
+  }
+  .scores span {
+    padding: 9px 15px;
+    color: #141414;
+    background: #eee;
+  }
+  .scores [data-home] {
+    background: var(--team);
+    color: black;
+  }
+  .match-head strong {
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  .match-head button {
+    margin-left: auto;
+    gap: 10px;
+    min-height: 44px;
+    font: 600 15px var(--font-sans);
+    padding-inline: 8px;
+  }
+  .match-head button:hover {
+    color: var(--team);
+  }
+  .point:not(.standalone) .dismiss,
+  .standalone .fast {
+    display: none;
+  }
+  .panel {
+    position: relative;
+    background: white;
+  }
+  .panel img {
+    width: 100%;
+    height: auto;
+  }
+  .flight {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .winner {
+    position: absolute;
+    right: 9%;
+    top: 22%;
+    font: 104px/1.1 var(--font-display);
+    text-transform: uppercase;
+    color: black;
+    transform: skew(-10deg) rotate(-9deg);
+    opacity: 0;
+    text-shadow: 3px 4px var(--team);
+  }
+  .landed .winner {
+    opacity: 1;
+    animation: score 0.22s cubic-bezier(0.22, 0.85, 0.29, 1.3);
+  }
+  @keyframes score {
+    from {
+      scale: 0.45;
+    }
+  }
+  .match-foot {
+    padding: 18px 22px;
+    gap: 26px;
+    text-transform: uppercase;
+    font: 500 14px/1.4 var(--font-mono);
+  }
+  .clock {
+    flex: 1;
+    min-width: 36px;
+    height: 4px;
+    background: #383838;
+  }
+  .clock:before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--team);
+    transform: scaleX(var(--played));
+    transform-origin: left;
+  }
+  @media (max-width: 800px), (max-height: 540px) {
+    .point {
+      width: min(100%, 145dvh);
+    }
+    .match-head {
+      padding: 6px 12px;
+      font-size: 21px;
+      gap: 12px;
+    }
+    .scores span {
+      padding: 7px 9px;
+    }
+    .match-head button {
+      font-size: 13px;
+      gap: 5px;
+    }
+    .match-foot {
+      font-size: 11px;
+      padding: 12px;
+      gap: 12px;
+    }
+    .winner {
+      font-size: 50px;
+    }
+  }
+  @media (max-width: 450px) {
+    .winner {
+      font-size: 38px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-replay]) {
+      display: none !important;
+    }
+  }
+</style>

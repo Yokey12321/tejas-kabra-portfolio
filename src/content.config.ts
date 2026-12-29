@@ -35,6 +35,9 @@ const projects = defineCollection({
       ),
       heroImage: image().optional(),
       heroImageAlt: z.string().optional(),
+      previews: z
+        .array(z.object({ image: image(), alt: z.string() }))
+        .default([]),
       category: z.enum(["electronics", "robotics"]),
       caseStudyReady: z.boolean().default(true),
       outcome: z.string().optional(),

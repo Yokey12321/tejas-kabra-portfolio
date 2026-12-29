@@ -6,16 +6,16 @@ import { profile } from "../data/profile";
 
 <BaseLayout
   title="Resume | Tejas Kabra"
-  description="Tejas Kabra's electrical engineering resume. Currently an Engineering Intern at SpaceX and seeking summer 2027 internships."
+  description="Tejas Kabra's electrical engineering resume. Former SpaceX engineering intern seeking a summer 2027 internship."
 >
   <section class="page-intro shell resume-intro">
     <div>
       <p class="section-label">Resume</p>
-      <h1>Tejas Kabra.</h1>
+      <h1>Tejas Kabra</h1>
       <p class="page-lead">Electrical engineering / Texas A&amp;M</p>
       <p class="resume-current">
-        <span class="status-dot"></span> Currently at SpaceX. Seeking summer
-        2027 internships.
+        <span class="status-dot"></span> Former SpaceX engineering intern. Open
+        to {profile.availability}.
       </p>
     </div>
     <div class="hero-actions">
@@ -37,6 +37,7 @@ import { profile } from "../data/profile";
     </div>
   </section>
   <section class="shell resume-document">
+    <p class="edition">July 2026 edition · Predates my SpaceX internship</p>
     <object
       data={`${profile.resume}#view=FitH`}
       type="application/pdf"
